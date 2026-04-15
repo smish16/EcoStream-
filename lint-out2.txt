@@ -1,0 +1,74 @@
+﻿
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\components\sections\about-ecostream.tsx
+  2:10  error  'Shield' is defined but never used   @typescript-eslint/no-unused-vars
+  2:18  error  'Sprout' is defined but never used   @typescript-eslint/no-unused-vars
+  2:26  error  'Recycle' is defined but never used  @typescript-eslint/no-unused-vars
+  2:35  error  'Users' is defined but never used    @typescript-eslint/no-unused-vars
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\components\sections\packaging-slider.tsx
+  60:7  error  Error: Cannot access variable before it is declared
+
+`handleNext` is accessed before it is declared, which prevents the earlier access from updating when this value changes over time.
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\components\sections\packaging-slider.tsx:60:7
+  58 |   useEffect(() => {
+  59 |     const interval = setInterval(() => {
+> 60 |       handleNext()
+     |       ^^^^^^^^^^ `handleNext` accessed before it is declared
+  61 |     }, 6000)
+  62 |     return () => clearInterval(interval)
+  63 |   }, [activeIndex])
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\components\sections\packaging-slider.tsx:65:3
+  63 |   }, [activeIndex])
+  64 |
+> 65 |   const handleNext = () => {
+     |   ^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 66 |     setActiveIndex((prev) => (prev + 1) % packagingItems.length)
+     | ^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^^
+> 67 |   }
+     | ^^^^ `handleNext` is declared here
+  68 |
+  69 |   const handlePrev = () => {
+  70 |     setActiveIndex((prev) => (prev - 1 + packagingItems.length) % packagingItems.length)  react-hooks/immutability
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\components\theme-provider.tsx
+  66:14  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\components\ui\button.tsx
+  57:18  error  Fast refresh only works when a file only exports components. Use a new file to share constants or functions between components  react-refresh/only-export-components
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\lib\db.ts
+  136:21  error  Unexpected any. Specify a different type  @typescript-eslint/no-explicit-any
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\pages\AuthPage.tsx
+  6:10  error  'motion' is defined but never used           @typescript-eslint/no-unused-vars
+  6:18  error  'AnimatePresence' is defined but never used  @typescript-eslint/no-unused-vars
+  7:28  error  'ShieldCheck' is defined but never used      @typescript-eslint/no-unused-vars
+  7:41  error  'Mail' is defined but never used             @typescript-eslint/no-unused-vars
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\pages\LandingPage.tsx
+  24:6  warning  React Hook useEffect has a missing dependency: 'flickerWords.length'. Either include it or remove the dependency array  react-hooks/exhaustive-deps
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\pages\LightweightPortal.tsx
+   2:10  error  'motion' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                    @typescript-eslint/no-unused-vars
+   3:31  error  'Eye' is defined but never used                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                                       @typescript-eslint/no-unused-vars
+  13:5   error  Error: Calling setState synchronously within an effect can trigger cascading renders
+
+Effects are intended to synchronize state between React and external systems such as manually updating the DOM, state management libraries, or other platform APIs. In general, the body of an effect should do one or both of the following:
+* Update external systems with the latest state from React.
+* Subscribe for updates from some external system, calling setState in a callback function when external state changes.
+
+Calling setState synchronously within an effect body causes cascading renders that can hurt performance, and is not recommended. (https://react.dev/learn/you-might-not-need-an-effect).
+
+C:\Users\prasun\OneDrive\Desktop\dummy\IDEA LAB\Shweta\EcoStream-trial - Copy\src\pages\LightweightPortal.tsx:13:5
+  11 |   useEffect(() => {
+  12 |     // Load from local DB on mount
+> 13 |     setRequests(db.getRequests())
+     |     ^^^^^^^^^^^ Avoid calling setState() directly within an effect
+  14 |   }, [])
+  15 |
+  16 |   const filtered = requests.filter(r =>   react-hooks/set-state-in-effect
+
+Γ£û 16 problems (15 errors, 1 warning)
+

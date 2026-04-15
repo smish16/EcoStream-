@@ -1,0 +1,8 @@
+# EcoStream — Python dependencies
+# Install with:  pip install -r requirements.txt
+
+flask>=3.0
+flask-cors>=4.0
+transformers>=4.40
+torch>=2.2          # CPU build is fine; no CUDA required
+Pillow>=10.0
