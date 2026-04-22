@@ -1,25 +1,55 @@
-import React, { useState } from 'react'
+import React, { useState, useEffect } from 'react'
 import { motion, AnimatePresence } from 'framer-motion'
-import { Navbar } from '@/components/sections/navbar'
 import { Button } from '@/components/ui/button'
 import { Card, CardContent, CardDescription, CardFooter, CardHeader, CardTitle } from '@/components/ui/card'
 import { Heart, Coins, ArrowRight, BookOpen, ShoppingBag, User as UserIcon, Leaf } from 'lucide-react'
 import { AIImageScanner, type ScanResult } from '@/components/AIImageScanner'
 import { db } from '@/lib/db'
+import { useAppContext } from '@/context/AppContext'
 
 export function UserJourney({ onNavigate }: { onNavigate: (view: 'home' | 'auth' | 'scrap-dashboard' | 'user-journey' | 'about' | 'scrap-partner-auth' | 'lightweight-portal' | 'back') => void }) {
   const [activeTab, setActiveTab] = useState<'scanner' | 'guidelines' | 'marketplace' | 'profile'>('scanner')
   const [lastScanResult, setLastScanResult] = useState<ScanResult | null>(null)
   
-  // Fake current user for demo
-  const user = db.getCurrentUser() || { name: 'Eco Gazer', email: 'user@example.com' }
-  const totalCredits = lastScanResult ? lastScanResult.eco_credits : 0
-  const carbonSaved = lastScanResult ? (lastScanResult.eco_credits * 0.4).toFixed(1) : 0
+  const { currentUser: userContext, ecoCredits, setEcoCredits } = useAppContext()
+  const user = userContext || db.getCurrentUser() || { name: 'Eco Gazer', email: 'user@example.com' }
+  const totalCredits = ecoCredits
+  const carbonSaved = (totalCredits * 0.4).toFixed(1)
+
+  const handleScanComplete = (result: ScanResult) => {
+    setLastScanResult(result)
+    // The backend /api/scan could also update the DB natively if structured that way.
+    // However, as requested, when scan is successful -> AI Identify -> Credit Update -> Dealer View.
+    // If backend already incremented credits, we need to refresh context to show latest.
+    // We'll increment locally to be snappy, but ideally fetch dashboard stats again.
+    setEcoCredits(prev => prev + result.eco_credits)
+    window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
+  }
+
+  const handleCreatePickup = async () => {
+    // 1. Create Pickup Request
+    const newReq = {
+      material_type: lastScanResult?.detected_material || 'Mixed',
+      pickup_location: 'My Home', // user profile location
+      pickup_date: new Date().toISOString()
+    }
+    
+    try {
+      const resp = await fetch('http://localhost:5000/api/user/pickup_request', {
+        method: 'POST',
+        headers: { 'Content-Type': 'application/json' },
+        body: JSON.stringify(newReq)
+      });
+      if(resp.ok) {
+        alert("Pickup requested successfully! A dealer will be assigned soon.");
+      }
+    } catch(e) {
+      console.error(e)
+    }
+  }
 
   return (
-    <div className="min-h-screen bg-muted/20 flex flex-col">
-      <Navbar onNavigate={onNavigate} />
-      
+    <div className="min-h-screen bg-muted/20 flex flex-col pt-4">
       {/* Sub-Navigation for Dashboard */}
       <div className="bg-background border-b border-border sticky top-16 z-40">
         <div className="container mx-auto px-4 overflow-x-auto">
@@ -63,10 +93,7 @@ export function UserJourney({ onNavigate }: { onNavigate: (view: 'home' | 'auth'
             </div>
             
             <AIImageScanner 
-              onScanComplete={(result) => {
-                setLastScanResult(result)
-                window.scrollTo({ top: document.body.scrollHeight, behavior: 'smooth' })
-              }}
+              onScanComplete={handleScanComplete}
             />
 
             <AnimatePresence>
@@ -162,7 +189,7 @@ export function UserJourney({ onNavigate }: { onNavigate: (view: 'home' | 'auth'
                 <CardDescription>Professional scrap collector. Fast pickups and direct cash.</CardDescription>
               </CardHeader>
               <CardFooter>
-                 <Button className="w-full bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">Sell Material</Button>
+                 <Button onClick={handleCreatePickup} className="w-full bg-blue-50 text-blue-700 hover:bg-blue-100 border border-blue-200">Sell Material</Button>
               </CardFooter>
             </Card>
           </div>

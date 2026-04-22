@@ -45,7 +45,7 @@ def init_db():
             Material_Type TEXT,
             Pickup_Location TEXT,
             Pickup_Date TEXT,
-            Status TEXT DEFAULT 'Pending' CHECK(Status IN ('Pending', 'Completed', 'Cancelled')),
+            Status TEXT DEFAULT 'Pending' CHECK(Status IN ('Pending', 'Completed', 'Cancelled', 'Assigned')),
             Created_At TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
             FOREIGN KEY(User_ID) REFERENCES Users(User_ID)
         )

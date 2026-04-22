@@ -9,3 +9,5 @@ tensorflow
 requests
 duckduckgo-search
 google-generativeai
+transformers
+torch

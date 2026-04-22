@@ -9,13 +9,16 @@ from services.image_service import save_and_preprocess_image, cleanup_image
 from services.eco_credit_service import calculate_eco_credits, get_eco_label, assign_eco_credits
 from services.vision_service import analyze_image
 from routes.user_dashboard import user_dashboard_bp
+from routes.dealer_dashboard import dealer_dashboard_bp
+from services.vision_clip_service import decode_base64_image, classify_image_clip, calculate_metrics_clip
+from database import get_db_connection
 
 app = Flask(__name__)
 # Enable Cross-Origin Resource Sharing so our Vite React app on localhost:5173 can fetch
 CORS(app)
 
 app.register_blueprint(user_dashboard_bp)
-
+app.register_blueprint(dealer_dashboard_bp)
 
 # Restrict file uploads to reasonable sizes (e.g., 10MB)
 app.config['MAX_CONTENT_LENGTH'] = 10 * 1024 * 1024
@@ -57,6 +60,26 @@ def scan_material():
         
         yolo_class = material.lower().replace(" ", "_")
         
+        # 4. Update Database (Credits and Pending Request)
+        conn = get_db_connection()
+        try:
+            mock_user_id = 1
+            # Update user credits
+            if credits > 0:
+                conn.execute('''
+                    UPDATE Users SET Total_Eco_Credits = Total_Eco_Credits + ? WHERE User_ID = ?
+                ''', (credits, mock_user_id))
+            
+            # Create pending pickup request automatically as per architecture
+            conn.execute('''
+                INSERT INTO Pickup_Requests (User_ID, Material_Type, Pickup_Location, Status)
+                VALUES (?, ?, ?, 'Pending')
+            ''', (mock_user_id, display_label, "Home Default"))
+            
+            conn.commit()
+        finally:
+            conn.close()
+        
         # Return properly packaged JSON
         return jsonify({
             "detected_material": display_label,
@@ -74,6 +97,56 @@ def scan_material():
         # Ensure temporary disk space is freed up post-inference
         if filepath:
             cleanup_image(filepath)
+
+@app.route('/api/classify', methods=['POST'])
+def classify_waste_clip():
+    data = request.get_json(silent=True)
+    if not data or "image" not in data:
+        return jsonify({"error": "Missing 'image' field in JSON body."}), 400
+
+    try:
+        image = decode_base64_image(data["image"])
+    except Exception as exc:
+        return jsonify({"error": f"Invalid image data: {exc}"}), 422
+
+    try:
+        clf     = classify_image_clip(image)
+        metrics = calculate_metrics_clip(clf["label"], clf["confidence"])
+        
+        # Save to DB
+        conn = get_db_connection()
+        try:
+            detected_material = clf["label"].title()
+            credits_awarded = metrics["eco_credits"]
+            mock_user_id = 1
+            
+            # Insert Upload log
+            conn.execute('''
+                INSERT INTO Uploads (User_ID, Image_Path, Detected_Material, Recyclability_Status, Credits_Awarded)
+                VALUES (?, ?, ?, ?, ?)
+            ''', (mock_user_id, 'scanned_clip.jpg', detected_material, 'Scanned', credits_awarded))
+             
+            # Update user credits
+            if credits_awarded > 0:
+                conn.execute('''
+                    UPDATE Users SET Total_Eco_Credits = Total_Eco_Credits + ? WHERE User_ID = ?
+                ''', (credits_awarded, mock_user_id))
+                 
+            conn.commit()
+        finally:
+            conn.close()
+
+        return jsonify({
+            "label":          clf["label"],
+            "confidence":     clf["confidence"],
+            "all_scores":     clf["all_scores"],
+            "eco_score":      metrics["eco_score"],
+            "profit_margin":  metrics["profit_margin"],
+            "eco_credits":    metrics["eco_credits"],
+        }), 200
+
+    except Exception as exc:
+        return jsonify({"error": f"Inference failed: {exc}"}), 500
 
 if __name__ == '__main__':
     # Initialize model early during server boot for fast first inference

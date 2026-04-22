@@ -3,7 +3,7 @@ import { ArrowLeft, LayoutDashboard, Upload, CalendarClock, Trophy, LineChart, L
 import { Button } from "@/components/ui/button"
 
 import { EcoCreditOverview } from "@/components/dashboard/EcoCreditOverview"
-import { AIImageUploader } from "@/components/dashboard/AIImageUploader"
+import WasteScanner from "@/components/dashboard/WasteScanner"
 import { PickupScheduler } from "@/components/dashboard/PickupScheduler"
 import { GamifiedLeaderboard } from "@/components/dashboard/GamifiedLeaderboard"
 import { CarbonImpactCalculator } from "@/components/dashboard/CarbonImpactCalculator"
@@ -74,7 +74,7 @@ export function UserDashboard({ onNavigate }: { onNavigate: (view: any) => void 
             </header>
             
             {activeTab === 'dashboard' && <EcoCreditOverview onTabChange={setActiveTab} />}
-            {activeTab === 'upload' && <AIImageUploader />}
+            {activeTab === 'upload' && <WasteScanner />}
             {activeTab === 'schedule' && <PickupScheduler />}
             {activeTab === 'leaderboard' && <GamifiedLeaderboard />}
             {activeTab === 'impact' && <CarbonImpactCalculator />}

@@ -1,10 +1,10 @@
 import React from "react"
 import { Moon, Sun } from "lucide-react"
 import { Button } from "@/components/ui/button"
-import { useTheme } from "@/components/theme-provider"
+import { useAppContext } from "@/context/AppContext"
 
 export function ModeToggle() {
-  const { theme, setTheme } = useTheme()
+  const { theme, setTheme } = useAppContext()
 
   return (
     <Button

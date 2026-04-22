@@ -6,7 +6,8 @@ import {
   LogOut, Plus, Trash2, User, Globe
 } from 'lucide-react'
 import { Button } from '@/components/ui/button'
-import { db, type PickupRequest, type Driver, type User as DBUser } from '@/lib/db'
+import { db, type Driver, type User as DBUser, type PickupRequest } from '@/lib/db'
+import { useAppContext } from '@/context/AppContext'
 
 type Tab = 'impact' | 'orders' | 'drivers' | 'routing' | 'profile'
 
@@ -14,8 +15,8 @@ export function ScrapDealerDashboard({ onNavigate }: { onNavigate: (view: 'home'
   const [activeTab, setActiveTab] = useState<Tab>('impact')
   const [currentUser, setCurrentUser] = useState<DBUser | null>(null)
   
+  const { pickupRequests, fetchPickupRequests } = useAppContext()
   // Data States
-  const [requests, setRequests] = useState<PickupRequest[]>([])
   const [drivers, setDrivers] = useState<Driver[]>([])
 
   const [newDriverName, setNewDriverName] = useState('')
@@ -31,7 +32,6 @@ export function ScrapDealerDashboard({ onNavigate }: { onNavigate: (view: 'home'
       return
     }
 
-    setRequests(db.getRequests())
     if (user) {
        setDrivers(db.getDrivers(user.id))
     }
@@ -53,9 +53,19 @@ export function ScrapDealerDashboard({ onNavigate }: { onNavigate: (view: 'home'
     setDrivers(db.getDrivers(currentUser.id))
   }
 
-  const handleAssignDriver = (requestId: string, driverId: string) => {
-    db.updateRequestStatus(requestId, 'assigned', driverId)
-    setRequests(db.getRequests())
+  const handleAssignDriver = async (requestId: string, driverId: string) => {
+    try {
+       const resp = await fetch(`http://localhost:5000/api/dealer/assign`, {
+          method: 'POST',
+          headers: {'Content-Type': 'application/json'},
+          body: JSON.stringify({ request_id: requestId, driver_id: driverId })
+       });
+       if(resp.ok) {
+          fetchPickupRequests() // Refresh the context list
+       }
+    } catch(e) {
+       console.error("Failed to assign driver", e)
+    }
   }
 
   const handleLogout = () => {
@@ -162,7 +172,7 @@ export function ScrapDealerDashboard({ onNavigate }: { onNavigate: (view: 'home'
                       </tr>
                     </thead>
                     <tbody className="divide-y divide-neutral-800">
-                      {requests.map((req) => (
+                      {pickupRequests.map((req) => (
                         <tr key={req.id} className="hover:bg-neutral-800/30 transition-colors">
                           <td className="px-6 py-4 font-mono text-emerald-400 font-medium">{req.id}</td>
                           <td className="px-6 py-4">
@@ -286,7 +296,7 @@ export function ScrapDealerDashboard({ onNavigate }: { onNavigate: (view: 'home'
                   <div className="w-full md:w-80 bg-neutral-900 border-b md:border-b-0 md:border-r border-neutral-800 p-4 overflow-y-auto shrink-0 z-10">
                      <h3 className="font-bold text-sm tracking-widest uppercase text-neutral-500 mb-4">Active Route Dispatch</h3>
                      <div className="space-y-3">
-                       {requests.filter(r => r.status === 'assigned').map((req, idx) => (
+                       {pickupRequests.filter(r => r.status === 'assigned').map((req, idx) => (
                           <div key={req.id} className={`p-4 rounded-xl border ${idx === 0 ? 'bg-emerald-500/10 border-emerald-500/30' : 'bg-neutral-950 border-neutral-800'}`}>
                              <div className="flex justify-between items-start mb-2">
                                <div className="font-bold text-[15px]">{drivers.find(d => d.id === req.assignedDriverId)?.name}</div>
@@ -298,7 +308,7 @@ export function ScrapDealerDashboard({ onNavigate }: { onNavigate: (view: 'home'
                              </div>
                           </div>
                        ))}
-                       {requests.filter(r => r.status === 'assigned').length === 0 && (
+                       {pickupRequests.filter(r => r.status === 'assigned').length === 0 && (
                          <div className="p-4 rounded-xl bg-neutral-950 border border-neutral-800 text-sm text-neutral-500 text-center">
                            No drivers currently dispatched.
                          </div>
